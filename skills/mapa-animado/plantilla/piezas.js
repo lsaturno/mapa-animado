@@ -2,7 +2,7 @@
 // Cada pieza es una función que recibe las herramientas del motor y devuelve un lienzo.
 //   lona(ancho, alto)  crea un lienzo
 //   tramar(lienzo)     le pone trama de periódico (dibuja antes en grises)
-//   recortar(lienzo,b) le pone borde blanco de tijera de b pixeles y sombra
+//   recortar(lienzo,b) le pone borde blanco de tijera de b pixeles y sombra; sigue la silueta de lo dibujado, así que el fondo debe quedar transparente
 //   TINTA, CREMA, ACENTO, tinta(opacidad)  los colores del mapa
 // Se usan en historia.js con { pieza: "nombre", ... } dentro de recortes.
 window.PIEZAS = {

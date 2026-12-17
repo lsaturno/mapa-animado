@@ -21,24 +21,29 @@ Si falta Node o ffmpeg, díselo a la persona con el enlace oficial para instalar
 1. **La historia.** Pide o confirma: de qué trata, los lugares por los que pasa y cuánto debe durar (entre 15 y 60 segundos funciona bien). Si la persona da un guion, úsalo tal cual.
 2. **Los hechos.** Busca cada dato que vaya a salir en pantalla (cifras, nombres, fechas, lugares) y quédate con la fuente. Si no puedes confirmar algo, no lo pongas: dilo. Si la historia trata de una acusación o de algo no probado, escríbelo así ("según...", "alegado").
 3. **El proyecto.** Copia `plantilla/` a una carpeta nueva dentro de la carpeta de trabajo de la persona, por ejemplo `mapas/<nombre-corto>/`. Ahí corre `npm install` y después `node preparar-mapa.mjs` (crea `assets/mundo.js` y `assets/lib/`).
-4. **Escribe `historia.js`** (formato abajo). Es el único archivo que cambia de un video a otro, junto con `piezas.js` si la historia pide recortes propios. Pon el mismo número en `duracion` y en `data-duration` de `index.html`.
+4. **Escribe `historia.js`** (formato abajo). Es el único archivo que cambia de un video a otro, junto con `piezas.js` si la historia pide recortes propios. Pon el mismo número en `duracion` y en `index.html`, en `<div id="root" ... data-duration="14">`.
 5. **Revisa antes de renderizar.** Corre `npx --yes hyperframes@0.8.145 lint` y saca capturas de los momentos clave:
    `npx --yes hyperframes@0.8.145 snapshot --at 1,5,9,13 --no-end`
-   Abre `snapshots/contact-sheet.jpg` (o `contact-sheet-1.jpg`, `-2.jpg`) y mírala de verdad. Corrige lo que choque: piezas encima de otras, texto tapado, un lugar fuera de cuadro, un país que no se pintó. Repite hasta que cada captura se lea sola.
-6. **Renderiza.** `npx --yes hyperframes@0.8.145 render -o renders/<nombre>.mp4 --quiet`. Tarda entre 6 y 10 segundos por cada segundo de video. Si pasa de 2 minutos, córrelo en segundo plano.
+   Elige tú los tiempos: uno justo después de que aparece cada pieza, uno medio segundo antes de que se va cada tarjeta y uno en `duracion - 0.3`. Cada ronda tarda entre 1 y 3 minutos: dale un tiempo límite de 5 minutos. Si la persona tiene `GEMINI_API_KEY` en su entorno, antepón `GEMINI_API_KEY=` al comando para que no mande las capturas a Gemini.
+   Abre `snapshots/contact-sheet.jpg` (con muchas capturas salen varias hojas: `contact-sheet-1.jpg`, `-2.jpg`) y mírala de verdad. Corrige lo que choque: piezas encima de otras, texto tapado, un lugar fuera de cuadro, un país que no se pintó. Repite hasta que cada captura se lea sola.
+6. **Renderiza.** `npx --yes hyperframes@0.8.145 render -o renders/<nombre>.mp4 --quiet`. Tarda entre 10 y 25 segundos por cada segundo de video, según la computadora (15 segundos de video pueden tardar 6 minutos). Córrelo en segundo plano o con un tiempo límite de 10 minutos o más.
 7. **Entrega** la ruta del MP4 y di, en dos líneas, qué muestra y de dónde salieron los datos. El video sale sin sonido.
 
 Usa siempre `hyperframes@0.8.145`: es la versión con la que se probó esta plantilla.
 
+En Windows pueden salir líneas como `ERROR: The process with PID ... could not be terminated` o `Timed out closing browser`. Son del cierre del navegador: si el archivo se creó, ignóralas.
+
 ## Reglas de estilo
 - Una idea por momento. Cada tarjeta dice una sola cosa, en una frase corta.
+- El texto de la tarjeta aparece palabra por palabra. Deja entre `t` y `hasta` al menos (palabras / 3.4) + 1.5 segundos, o sube `ritmo` en esa tarjeta.
 - El mapa manda: papel casi vacío, piezas pequeñas, línea fina. No lo llenes.
 - Entre 6 y 12 momentos por minuto. Cada momento: la cámara llega, aparece una pieza, se lee la tarjeta.
 - Pinta un país en color de acento solo cuando algo llega a él. El gris rayado es para "el país del que se habla".
+- Si la lectura de coordenadas (abajo a la izquierda) cae sobre tierra o islas, pon `sinLectura: true`.
 - La franja de abajo (del pixel 1540 hacia abajo) y la columna derecha las tapan los botones de Instagram y TikTok: nada importante ahí.
 
 ## Formato de `historia.js`
-Tiempos en segundos. Coordenadas como `[longitud, latitud]` (oeste y sur en negativo). `px: [x, y]` es una posición fija en la pantalla de 1080x1920.
+Tiempos en segundos. Coordenadas como `[longitud, latitud]` (oeste y sur en negativo). `px: [x, y]` es una posición fija en la pantalla de 1080x1920. `dx`, `dy`: desplazamiento en pixeles de pantalla desde el lugar, o desde la punta de la ruta en los recortes (derecha y abajo en positivo); la pieza queda centrada en ese punto. Un recorte no gira ni se voltea con la ruta: dibújalo mirando hacia donde viaja.
 
 ```js
 window.HISTORIA = {
@@ -52,7 +57,7 @@ window.HISTORIA = {
   pintar: [{ id: "591", t: 6.8, dur: 0.5, tono: "acento" }],   // id = código ISO numérico de 3 cifras, como texto ("840" EE. UU., "156" China, "032" Argentina); tono "acento" o "gris"
   rutas: [{ de: "shanghai", a: "panama", t: 1.4, dur: 4.4, tipo: "solida", curva: 0.12 }],   // tipo "solida" (tinta) o "punteada" (acento); curva entre -0.3 y 0.3
   pines: [{ en: "panama", t: 5.9 }],
-  tarjetas: [{ t: 0.3, hasta: 5.6, texto: "Texto corto con *lo importante resaltado.*" }],   // una a la vez, arriba; ritmo: palabras por segundo (3.4 si no se pone)
+  tarjetas: [{ t: 0.3, hasta: 5.6, texto: "Texto corto con *lo importante resaltado.*" }],   // una a la vez, arriba; cada tarjeta acepta ritmo: palabras por segundo (3.4 si no se pone)
   etiquetas: [{ en: "panama", t: 6.9, hasta: 9.6, titulo: "CANAL DE PANAMÁ", dx: -40, dy: -170 }],   // cinta negra unida al lugar por una línea; también acepta px; duda: true la pone en acento
   notas: [{ en: "panama", t: 11.4, hasta: 14, texto: "letra a mano|en dos líneas", dx: -200, dy: 190, giro: -4 }],
   letras: [{ px: [540, 1400], t: 7.2, hasta: 9.6, texto: "ATAJO", caja: 80 }],   // letras recortadas de revista; pocas y cortas
