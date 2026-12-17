@@ -1,0 +1,17 @@
+{
+  "name": "mapa-animado",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparar": "node preparar-mapa.mjs",
+    "revisar": "npx --yes hyperframes@0.8.145 lint",
+    "render": "npx --yes hyperframes@0.8.145 render"
+  },
+  "dependencies": {
+    "d3-array": "^3.2.5",
+    "d3-geo": "^3.1.2",
+    "gsap": "^3.14.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

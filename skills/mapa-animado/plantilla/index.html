@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/d3-array.min.js"></script>
+    <script src="assets/lib/d3-geo.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight-latin.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-latin.woff2") format("woff2"); font-weight: 100 800; }
+      @font-face { font-family: "Indie Flower"; src: url("assets/fonts/IndieFlower-latin.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f5f1ea; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter Tight", sans-serif; color: #2b2233; }
+      #mapa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #piezas { position: absolute; inset: 0; }
+      #piezas > div { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+
+      .etq { background: #2b2233; color: #fffcf6; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; padding: 7px 14px 7px 17px; white-space: nowrap; box-shadow: 3px 5px 8px rgba(43, 34, 51, 0.2); }
+      .etq.duda { background: #ff4f00; }
+      .nota { font-family: "Indie Flower", cursive; font-size: 46px; line-height: 0.95; color: #2b2233; white-space: nowrap; text-align: center; }
+
+      .tarjeta { width: 604px; background: #fffcf6; padding: 20px 30px 26px; box-shadow: 0 1px 0 rgba(43, 34, 51, 0.1), 5px 9px 16px rgba(43, 34, 51, 0.16); }
+      .tarjeta i { display: flex; align-items: center; gap: 12px; font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 700; letter-spacing: 0.12em; color: #ff4f00; margin-bottom: 12px; }
+      .tarjeta i b { flex: 1; height: 1.5px; background: rgba(43, 34, 51, 0.18); }
+      .tarjeta p { font-size: 43px; font-weight: 600; line-height: 1.17; letter-spacing: -0.012em; }
+      .tarjeta u { text-decoration: none; }
+      .tarjeta u.res { background: linear-gradient(transparent 60%, rgba(255, 79, 0, 0.8) 60%, rgba(255, 79, 0, 0.8) 93%, transparent 93%); padding: 0 3px; margin: 0 -3px; }
+
+      .tarjeta { transform-origin: 20% 50%; }
+      .cta { width: 640px; text-align: center; }
+      .cta .globo { display: inline-block; background: #fffcf6; padding: 26px 44px 30px; font-size: 62px; font-weight: 700; letter-spacing: -0.01em; box-shadow: 6px 10px 20px rgba(43, 34, 51, 0.2); transform: rotate(-2deg); }
+      .cta .globo b { display: inline-block; background: #ff4f00; color: #fffcf6; font-weight: 800; padding: 0 18px 4px; margin-left: 6px; transform: rotate(2.5deg); }
+      .cta img { display: block; width: 400px; margin: 40px auto 26px; filter: drop-shadow(5px 9px 8px rgba(43, 34, 51, 0.22)); }
+      .cta span { display: inline-block; font-family: "Indie Flower", cursive; font-size: 54px; color: #2b2233; transform: rotate(-3deg); }
+      .leyenda { background: #fffcf6; padding: 12px 20px; box-shadow: 3px 6px 10px rgba(43, 34, 51, 0.14); font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; color: #2b2233; }
+      .leyenda div { display: flex; align-items: center; gap: 14px; line-height: 1.6; }
+      .leyenda s { display: inline-block; width: 64px; height: 0; border-top: 5px solid #2b2233; text-decoration: none; }
+      .leyenda s.l2 { border-top: 5px dashed #ff4f00; }
+
+      #piezas > .pie { opacity: 1; left: 72px; top: 1502px; font-family: "JetBrains Mono", monospace; font-size: 15px; color: rgba(43, 34, 51, 0.4); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <canvas id="mapa" width="1080" height="1920"></canvas>
+      <div id="piezas"></div>
+    </div>
+    <script src="assets/mundo.js"></script>
+    <script src="piezas.js"></script>
+    <script src="historia.js"></script>
+    <script src="motor.js"></script>
+    <script>
+      // Una sola animación: el tiempo. El motor dibuja cada cuadro a partir de él.
+      const estado = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(estado, { t: window.HISTORIA.duracion, duration: window.HISTORIA.duracion, ease: "none", onUpdate: () => window.__dibujar(estado.t) }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
